@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { RoleSwitcher } from '../components/RoleSwitcher';
 import { DashboardTile } from '../components/DashboardTile';
 import { BottomSheet } from '../components/BottomSheet';
+import { useTasks } from '../store/TaskProvider';
 
 const DUMMY_TILES = [
   { title: 'Checklist', icon: '📋' },
@@ -13,6 +14,7 @@ const DUMMY_TILES = [
 
 export default function UtilitasPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
+  const { previewRole } = useTasks();
 
   return (
     <div className="p-4">
@@ -28,20 +30,24 @@ export default function UtilitasPage() {
         <DashboardTile title="Local Shop" icon="🛵" onClick={() => setSheetOpen(true)} />
       </div>
       <BottomSheet title="Menu Local Shop" open={sheetOpen} onClose={() => setSheetOpen(false)}>
-        <Link
-          href="/jastip"
-          className="rounded-xl bg-[#F6F6F6] px-4 py-3 text-sm font-medium text-[#333333]"
-          onClick={() => setSheetOpen(false)}
-        >
-          Tugas Jastip
-        </Link>
-        <Link
-          href="/etalase"
-          className="rounded-xl bg-[#F6F6F6] px-4 py-3 text-sm font-medium text-[#333333]"
-          onClick={() => setSheetOpen(false)}
-        >
-          Tugas Etalase
-        </Link>
+        {previewRole === 'runner' && (
+          <Link
+            href="/jastip"
+            className="rounded-xl bg-[#F6F6F6] px-4 py-3 text-sm font-medium text-[#333333]"
+            onClick={() => setSheetOpen(false)}
+          >
+            Tugas Jastip
+          </Link>
+        )}
+        {previewRole === 'hk' && (
+          <Link
+            href="/etalase"
+            className="rounded-xl bg-[#F6F6F6] px-4 py-3 text-sm font-medium text-[#333333]"
+            onClick={() => setSheetOpen(false)}
+          >
+            Tugas Etalase
+          </Link>
+        )}
       </BottomSheet>
     </div>
   );

@@ -15,4 +15,14 @@ describe('RiwayatScreen', () => {
     expect(screen.getByText('#ORD-0006')).toBeInTheDocument(); // etalase delivered
     expect(screen.queryByText('#ORD-0001')).not.toBeInTheDocument(); // still pending
   });
+
+  it('renders a Reset Simulasi button', () => {
+    render(
+      <TaskProvider>
+        <RiwayatScreen />
+      </TaskProvider>,
+    );
+
+    expect(screen.getByText('Reset Simulasi')).toBeInTheDocument();
+  });
 });

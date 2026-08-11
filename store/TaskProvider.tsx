@@ -31,7 +31,12 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored) {
-      setTasks(JSON.parse(stored));
+      try {
+        setTasks(JSON.parse(stored));
+      } catch {
+        setTasks(INITIAL_TASKS);
+        window.localStorage.removeItem(STORAGE_KEY);
+      }
     }
     setHydrated(true);
   }, []);
