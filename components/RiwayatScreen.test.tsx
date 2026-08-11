@@ -1,0 +1,18 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { RiwayatScreen } from './RiwayatScreen';
+import { TaskProvider } from '../store/TaskProvider';
+
+describe('RiwayatScreen', () => {
+  it('lists only terminal tasks from both roles', () => {
+    render(
+      <TaskProvider>
+        <RiwayatScreen />
+      </TaskProvider>,
+    );
+
+    expect(screen.getByText('#ORD-0004')).toBeInTheDocument(); // jastip terkirim
+    expect(screen.getByText('#ORD-0006')).toBeInTheDocument(); // etalase delivered
+    expect(screen.queryByText('#ORD-0001')).not.toBeInTheDocument(); // still pending
+  });
+});
