@@ -45,4 +45,27 @@ describe('TaskDetailScreen', () => {
 
     expect(screen.getByText('Task tidak ditemukan.')).toBeInTheDocument();
   });
+
+  it('shows the delivery window and full item list for a jastip task', () => {
+    render(
+      <TaskProvider>
+        <TaskDetailScreen role="runner" taskId="jastip-1" />
+      </TaskProvider>,
+    );
+
+    expect(screen.getByText('06:00 – 09:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('2x Nasi Goreng')).toBeInTheDocument();
+    expect(screen.getByText('1x Es Teh')).toBeInTheDocument();
+  });
+
+  it('shows no delivery window for an hk task', () => {
+    render(
+      <TaskProvider>
+        <TaskDetailScreen role="hk" taskId="etalase-1" />
+      </TaskProvider>,
+    );
+
+    expect(screen.queryByText(/WIB/)).not.toBeInTheDocument();
+    expect(screen.getByText('2x Air Mineral 600ml')).toBeInTheDocument();
+  });
 });

@@ -6,11 +6,8 @@ import { StatusChip } from './StatusChip';
 import { PrimaryButton } from './PrimaryButton';
 import { UploadMock } from './UploadMock';
 import { ACTION_LABELS, isTerminal, requiresPhoto } from '../lib/statusFlow';
+import { formatDeliveryWindow, formatRupiah } from '../lib/format';
 import { Role } from '../lib/types';
-
-function formatRupiah(amount: number): string {
-  return 'Rp ' + amount.toLocaleString('id-ID');
-}
 
 export function TaskDetailScreen({ role, taskId }: { role: Role; taskId: string }) {
   const { tasks, advanceTask } = useTasks();
@@ -56,7 +53,18 @@ export function TaskDetailScreen({ role, taskId }: { role: Role; taskId: string 
         <p className="mt-1 text-xs text-[#6E6E6E]">
           {task.propertyName} · Kamar {task.roomNumber} · {task.guestName}
         </p>
-        <p className="mt-1 text-xs text-[#6E6E6E]">{task.itemCount} item</p>
+        {task.deliveryWindow && (
+          <p className="mt-1 text-xs text-[#6E6E6E]">
+            {formatDeliveryWindow(task.deliveryWindow.start, task.deliveryWindow.end)}
+          </p>
+        )}
+        <ul className="mt-2 text-xs text-[#6E6E6E]">
+          {task.items.map((item, index) => (
+            <li key={index}>
+              {item.quantity}x {item.name}
+            </li>
+          ))}
+        </ul>
         <p className="mt-2 text-sm font-semibold text-[#333333]">
           {formatRupiah(task.totalAmount)}
         </p>
