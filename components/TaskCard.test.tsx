@@ -23,4 +23,26 @@ describe('TaskCard', () => {
     rerender(<TaskCard task={etalase} />);
     expect(screen.getByRole('link')).toHaveAttribute('href', '/etalase/etalase-1');
   });
+
+  it('shows the delivery window and item preview for a jastip task', () => {
+    const task = INITIAL_TASKS.find(t => t.id === 'jastip-1')!;
+    render(<TaskCard task={task} />);
+
+    expect(screen.getByText('06:00 – 09:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('2x Nasi Goreng, 1x Es Teh')).toBeInTheDocument();
+  });
+
+  it('shows no delivery window for an hk task', () => {
+    const task = INITIAL_TASKS.find(t => t.id === 'etalase-1')!;
+    render(<TaskCard task={task} />);
+
+    expect(screen.queryByText(/WIB/)).not.toBeInTheDocument();
+  });
+
+  it('hides the store name when showStoreName is false', () => {
+    const task = INITIAL_TASKS.find(t => t.id === 'jastip-1')!;
+    render(<TaskCard task={task} showStoreName={false} />);
+
+    expect(screen.queryByText('Warung Bu Tini')).not.toBeInTheDocument();
+  });
 });
