@@ -45,4 +45,11 @@ describe('TaskCard', () => {
 
     expect(screen.queryByText('Warung Bu Tini')).not.toBeInTheDocument();
   });
+
+  it('hides the delivery window when showDeliveryWindow is false', () => {
+    const task = INITIAL_TASKS.find(t => t.id === 'jastip-1')!;
+    render(<TaskCard task={task} showDeliveryWindow={false} />);
+
+    expect(screen.queryByText('06:00 – 09:00 WIB')).not.toBeInTheDocument();
+  });
 });

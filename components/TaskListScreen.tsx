@@ -57,7 +57,12 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
                     {storeGroup.storeName}
                   </h3>
                   {storeGroup.tasks.map(task => (
-                    <TaskCard key={task.id} task={task} showStoreName={false} />
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      showStoreName={false}
+                      showDeliveryWindow={false}
+                    />
                   ))}
                 </div>
               ))}

@@ -39,11 +39,8 @@ describe('TaskListScreen', () => {
       </TaskProvider>,
     );
 
-    // Window label appears as the section header, plus once per card underneath
-    // (TaskCard renders its own delivery-window line regardless of grouping),
-    // so assert presence rather than uniqueness here.
-    expect(screen.getAllByText('06:00 – 09:00 WIB').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('11:00 – 13:00 WIB').length).toBeGreaterThan(0);
+    expect(screen.getByText('06:00 – 09:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('11:00 – 13:00 WIB')).toBeInTheDocument();
     // Store name appears once as a sub-header, not once per card underneath it.
     expect(screen.getAllByText('Warung Bu Tini')).toHaveLength(1);
     expect(screen.getByText('#ORD-0001')).toBeInTheDocument();

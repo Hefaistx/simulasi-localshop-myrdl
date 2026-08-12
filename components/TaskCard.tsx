@@ -6,9 +6,11 @@ import { StatusChip } from './StatusChip';
 export function TaskCard({
   task,
   showStoreName = true,
+  showDeliveryWindow = true,
 }: {
   task: LocalShopTask;
   showStoreName?: boolean;
+  showDeliveryWindow?: boolean;
 }) {
   const href = task.role === 'runner' ? `/jastip/${task.id}` : `/etalase/${task.id}`;
 
@@ -25,7 +27,7 @@ export function TaskCard({
       <p className="mt-1 text-xs text-[#6E6E6E]">
         {task.propertyName} · Kamar {task.roomNumber}
       </p>
-      {task.deliveryWindow && (
+      {showDeliveryWindow && task.deliveryWindow && (
         <p className="mt-1 text-xs text-[#6E6E6E]">
           {formatDeliveryWindow(task.deliveryWindow.start, task.deliveryWindow.end)}
         </p>
