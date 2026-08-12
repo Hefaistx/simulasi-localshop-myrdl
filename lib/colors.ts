@@ -20,6 +20,6 @@ export const STATUS_COLORS: Record<string, { text: string; bg: string }> = {
   sedang_disiapkan: { text: palette.primary, bg: palette.primaryOpacity01 },
   proses_pengiriman: { text: palette.primary, bg: palette.primaryOpacity01 },
   terkirim: { text: palette.greenSoft, bg: palette.greenOpacity01 },
-  confirmed: { text: palette.primary, bg: palette.primaryOpacity01 },
+  confirmed: { text: palette.yellowSoft, bg: palette.yellowOpacity01 },
   delivered: { text: palette.greenSoft, bg: palette.greenOpacity01 },
 };

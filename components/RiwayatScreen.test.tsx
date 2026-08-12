@@ -1,7 +1,16 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { RiwayatScreen } from './RiwayatScreen';
 import { TaskProvider } from '../store/TaskProvider';
+
+// RiwayatScreen calls next/navigation's useRouter(), which throws outside
+// an actual Next.js App Router tree. Mock it so the component can render in
+// the jsdom test environment.
+const mockBack = vi.fn();
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ back: mockBack }),
+}));
 
 describe('RiwayatScreen', () => {
   it('lists only terminal tasks from both roles', () => {
@@ -35,5 +44,18 @@ describe('RiwayatScreen', () => {
 
     expect(screen.getAllByText('Warung Bu Tini').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Etalase Minimarket').length).toBeGreaterThan(0);
+  });
+
+  it('navigates back when "Kembali" is clicked', async () => {
+    const user = userEvent.setup();
+    render(
+      <TaskProvider>
+        <RiwayatScreen />
+      </TaskProvider>,
+    );
+
+    await user.click(screen.getByText('← Kembali'));
+
+    expect(mockBack).toHaveBeenCalledTimes(1);
   });
 });

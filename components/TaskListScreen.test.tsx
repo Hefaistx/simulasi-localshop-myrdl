@@ -47,6 +47,62 @@ describe('TaskListScreen', () => {
     expect(screen.getByText('#ORD-0007')).toBeInTheDocument();
   });
 
+  it('shows a Riwayat link in the header', () => {
+    render(
+      <TaskProvider>
+        <TaskListScreen role="runner" title="Tugas Jastip" />
+      </TaskProvider>,
+    );
+
+    expect(screen.getByRole('link', { name: /Riwayat/i })).toHaveAttribute('href', '/riwayat');
+  });
+
+  it('collapses every window except the nearest one by default', () => {
+    render(
+      <TaskProvider>
+        <TaskListScreen role="runner" title="Tugas Jastip" />
+      </TaskProvider>,
+    );
+
+    // 06:00–09:00 is the nearest window and starts open.
+    expect(screen.getByText('#ORD-0001')).toBeInTheDocument();
+    // 11:00–13:00 is collapsed by default, so its store and card don't render.
+    expect(screen.getByText('11:00 – 13:00 WIB')).toBeInTheDocument();
+    expect(screen.queryByText('#ORD-0008')).not.toBeInTheDocument();
+    expect(screen.queryByText('Campagna')).not.toBeInTheDocument();
+  });
+
+  it('expands a collapsed window when its header is clicked', async () => {
+    const user = userEvent.setup();
+    render(
+      <TaskProvider>
+        <TaskListScreen role="runner" title="Tugas Jastip" />
+      </TaskProvider>,
+    );
+
+    await user.click(screen.getByText('11:00 – 13:00 WIB'));
+
+    expect(screen.getByText('#ORD-0008')).toBeInTheDocument();
+    expect(screen.getByText('Campagna')).toBeInTheDocument();
+  });
+
+  it('collapses one store without affecting sibling stores or the window header', async () => {
+    const user = userEvent.setup();
+    render(
+      <TaskProvider>
+        <TaskListScreen role="runner" title="Tugas Jastip" />
+      </TaskProvider>,
+    );
+
+    await user.click(screen.getByText('Warung Bu Tini'));
+
+    expect(screen.queryByText('#ORD-0001')).not.toBeInTheDocument();
+    expect(screen.queryByText('#ORD-0007')).not.toBeInTheDocument();
+    // The window header itself stays visible/open — only the store collapsed.
+    expect(screen.getByText('06:00 – 09:00 WIB')).toBeInTheDocument();
+    expect(screen.getByText('Warung Bu Tini')).toBeInTheDocument();
+  });
+
   it('does not group hk tasks by window', () => {
     render(
       <TaskProvider>

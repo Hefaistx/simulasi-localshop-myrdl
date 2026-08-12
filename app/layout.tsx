@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import { PhoneShell } from '../components/PhoneShell';
-import { BottomNav } from '../components/BottomNav';
+import { AppShell } from '../components/AppShell';
 import { TaskProvider } from '../store/TaskProvider';
 
 export const metadata: Metadata = {
@@ -17,12 +16,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="id">
-      <body className="flex min-h-screen items-start justify-center bg-[#E8EDF5] py-8">
+      <body className="min-h-screen bg-[#E8EDF5]">
         <TaskProvider>
-          <PhoneShell>
-            <div className="flex-1 overflow-y-auto pb-16">{children}</div>
-            <BottomNav />
-          </PhoneShell>
+          <AppShell>{children}</AppShell>
         </TaskProvider>
       </body>
     </html>

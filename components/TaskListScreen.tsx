@@ -1,11 +1,20 @@
 'use client';
-import { useMemo, useState } from 'react';
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
 import { useTasks } from '../store/TaskProvider';
 import { flowForRole, STATUS_LABELS } from '../lib/statusFlow';
 import { filterTasksByRole, filterTasksByStatus } from '../lib/taskStore';
 import { groupJastipTasksByWindowAndStore } from '../lib/taskGrouping';
 import { Role, TaskStatus } from '../lib/types';
 import { TaskCard } from './TaskCard';
+
+function defaultOpenWindows(windowLabels: string[]): Record<string, boolean> {
+  const defaults: Record<string, boolean> = {};
+  windowLabels.forEach((label, index) => {
+    defaults[label] = index === 0;
+  });
+  return defaults;
+}
 
 export function TaskListScreen({ role, title }: { role: Role; title: string }) {
   const { tasks } = useTasks();
@@ -22,9 +31,36 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
     [role, visibleTasks],
   );
 
+  const [openWindows, setOpenWindows] = useState<Record<string, boolean>>(() =>
+    defaultOpenWindows(windowGroups.map(group => group.windowLabel)),
+  );
+  const [openStores, setOpenStores] = useState<Record<string, boolean>>({});
+
+  // Reset collapse state to its default (nearest window open) every time the
+  // status tab changes, so switching tabs doesn't carry over a confusing
+  // half-collapsed state from a previous tab.
+  useEffect(() => {
+    setOpenWindows(defaultOpenWindows(windowGroups.map(group => group.windowLabel)));
+    setOpenStores({});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeStatus, role]);
+
+  const toggleWindow = (label: string) => {
+    setOpenWindows(prev => ({ ...prev, [label]: !prev[label] }));
+  };
+
+  const toggleStore = (key: string) => {
+    setOpenStores(prev => ({ ...prev, [key]: !(prev[key] ?? true) }));
+  };
+
   return (
     <div className="p-4">
-      <h1 className="mb-3 text-lg font-semibold text-[#333333]">{title}</h1>
+      <div className="mb-3 flex items-center justify-between">
+        <h1 className="text-lg font-semibold text-[#333333]">{title}</h1>
+        <Link href="/riwayat" className="flex items-center gap-1 text-xs font-semibold text-[#3EB9EF]">
+          🕓 Riwayat
+        </Link>
+      </div>
       <div className="mb-4 flex gap-2 overflow-x-auto">
         {statuses.map(status => {
           const count = filterTasksByStatus(roleTasks, status).length;
@@ -46,28 +82,49 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
         <p className="text-sm text-[#6E6E6E]">Belum ada task di status ini.</p>
       )}
       {role === 'runner'
-        ? windowGroups.map(windowGroup => (
-            <div key={windowGroup.windowLabel} className="mb-4">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6E6E6E]">
-                {windowGroup.windowLabel}
-              </h2>
-              {windowGroup.stores.map(storeGroup => (
-                <div key={storeGroup.storeName} className="mb-3">
-                  <h3 className="mb-1 text-sm font-semibold text-[#333333]">
-                    {storeGroup.storeName}
-                  </h3>
-                  {storeGroup.tasks.map(task => (
-                    <TaskCard
-                      key={task.id}
-                      task={task}
-                      showStoreName={false}
-                      showDeliveryWindow={false}
-                    />
-                  ))}
-                </div>
-              ))}
-            </div>
-          ))
+        ? windowGroups.map(windowGroup => {
+            const isWindowOpen = openWindows[windowGroup.windowLabel] ?? false;
+            return (
+              <div key={windowGroup.windowLabel} className="mb-4">
+                <button
+                  type="button"
+                  onClick={() => toggleWindow(windowGroup.windowLabel)}
+                  className="mb-2 flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#6E6E6E]"
+                >
+                  <span>{windowGroup.windowLabel}</span>
+                  <span aria-hidden="true">{isWindowOpen ? '▾' : '▸'}</span>
+                </button>
+                {isWindowOpen &&
+                  windowGroup.stores.map(storeGroup => {
+                    const storeKey = `${windowGroup.windowLabel}::${storeGroup.storeName}`;
+                    const isStoreOpen = openStores[storeKey] ?? true;
+                    return (
+                      <div key={storeGroup.storeName} className="mb-3">
+                        <button
+                          type="button"
+                          onClick={() => toggleStore(storeKey)}
+                          className="mb-1 flex w-full items-center justify-between text-sm font-semibold text-[#333333]"
+                        >
+                          <span>{storeGroup.storeName}</span>
+                          <span aria-hidden="true" className="text-xs text-[#9AAEBB]">
+                            {isStoreOpen ? '▾' : '▸'}
+                          </span>
+                        </button>
+                        {isStoreOpen &&
+                          storeGroup.tasks.map(task => (
+                            <TaskCard
+                              key={task.id}
+                              task={task}
+                              showStoreName={false}
+                              showDeliveryWindow={false}
+                            />
+                          ))}
+                      </div>
+                    );
+                  })}
+              </div>
+            );
+          })
         : visibleTasks.map(task => <TaskCard key={task.id} task={task} />)}
     </div>
   );

@@ -18,7 +18,7 @@ export const STATUS_LABELS: Record<TaskStatus, string> = {
   sedang_disiapkan: 'Sedang Disiapkan',
   proses_pengiriman: 'Proses Pengiriman',
   terkirim: 'Terkirim',
-  confirmed: 'Dikonfirmasi',
+  confirmed: 'Menunggu Konfirmasi',
   delivered: 'Terkirim',
 };
 
