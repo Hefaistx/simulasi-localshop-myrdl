@@ -18,9 +18,10 @@ export interface LocalShopTask {
   propertyName: string;
   roomNumber: string;
   guestName: string;
-  itemCount: number;
+  items: { name: string; quantity: number }[];
   totalAmount: number;
   status: TaskStatus;
   proofPhotoUrl: string | null;
   createdAt: string;
+  deliveryWindow: { start: string; end: string } | null;
 }
