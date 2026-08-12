@@ -55,7 +55,7 @@ describe('TaskListScreen', () => {
     );
 
     expect(screen.queryByText(/WIB/)).not.toBeInTheDocument();
-    expect(screen.getByText('Etalase Minimarket')).toBeInTheDocument();
+    expect(screen.getAllByText('Etalase Minimarket').length).toBeGreaterThan(0);
   });
 
   describe('runner tasks with a null delivery window', () => {

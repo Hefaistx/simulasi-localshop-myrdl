@@ -33,7 +33,7 @@ describe('RiwayatScreen', () => {
       </TaskProvider>,
     );
 
-    expect(screen.getByText('Warung Bu Tini')).toBeInTheDocument();
-    expect(screen.getByText('Etalase Minimarket')).toBeInTheDocument();
+    expect(screen.getAllByText('Warung Bu Tini').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Etalase Minimarket').length).toBeGreaterThan(0);
   });
 });

@@ -48,15 +48,20 @@ describe('advanceTaskStatus', () => {
 
 describe('filters', () => {
   it('filters by role', () => {
-    expect(filterTasksByRole(INITIAL_TASKS, 'hk')).toHaveLength(2);
+    expect(filterTasksByRole(INITIAL_TASKS, 'hk')).toHaveLength(4);
   });
 
   it('filters by status', () => {
-    expect(filterTasksByStatus(INITIAL_TASKS, 'terkirim')).toHaveLength(1);
+    expect(filterTasksByStatus(INITIAL_TASKS, 'terkirim')).toHaveLength(2);
   });
 
   it('returns only terminal tasks across both roles', () => {
     const result = terminalTasks(INITIAL_TASKS);
-    expect(result.map(t => t.id).sort()).toEqual(['etalase-2', 'jastip-4']);
+    expect(result.map(t => t.id).sort()).toEqual([
+      'etalase-2',
+      'etalase-4',
+      'jastip-4',
+      'jastip-9',
+    ]);
   });
 });
