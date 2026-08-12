@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTasks } from '../store/TaskProvider';
 import { flowForRole, STATUS_LABELS } from '../lib/statusFlow';
 import { filterTasksByRole, filterTasksByStatus } from '../lib/taskStore';
+import { groupJastipTasksByWindowAndStore } from '../lib/taskGrouping';
 import { Role, TaskStatus } from '../lib/types';
 import { TaskCard } from './TaskCard';
 
@@ -15,6 +16,10 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
   const visibleTasks = useMemo(
     () => filterTasksByStatus(roleTasks, activeStatus),
     [roleTasks, activeStatus],
+  );
+  const windowGroups = useMemo(
+    () => (role === 'runner' ? groupJastipTasksByWindowAndStore(visibleTasks) : []),
+    [role, visibleTasks],
   );
 
   return (
@@ -40,9 +45,25 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
       {visibleTasks.length === 0 && (
         <p className="text-sm text-[#6E6E6E]">Belum ada task di status ini.</p>
       )}
-      {visibleTasks.map(task => (
-        <TaskCard key={task.id} task={task} />
-      ))}
+      {role === 'runner'
+        ? windowGroups.map(windowGroup => (
+            <div key={windowGroup.windowLabel} className="mb-4">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[#6E6E6E]">
+                {windowGroup.windowLabel}
+              </h2>
+              {windowGroup.stores.map(storeGroup => (
+                <div key={storeGroup.storeName} className="mb-3">
+                  <h3 className="mb-1 text-sm font-semibold text-[#333333]">
+                    {storeGroup.storeName}
+                  </h3>
+                  {storeGroup.tasks.map(task => (
+                    <TaskCard key={task.id} task={task} showStoreName={false} />
+                  ))}
+                </div>
+              ))}
+            </div>
+          ))
+        : visibleTasks.map(task => <TaskCard key={task.id} task={task} />)}
     </div>
   );
 }
