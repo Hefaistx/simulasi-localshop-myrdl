@@ -42,7 +42,7 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
           );
         })}
       </div>
-      {visibleTasks.length === 0 && (
+      {(role === 'runner' ? windowGroups.length === 0 : visibleTasks.length === 0) && (
         <p className="text-sm text-[#6E6E6E]">Belum ada task di status ini.</p>
       )}
       {role === 'runner'

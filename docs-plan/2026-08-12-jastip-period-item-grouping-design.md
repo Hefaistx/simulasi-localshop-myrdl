@@ -74,21 +74,35 @@ Contoh:
 Role `hk` (Etalase) tidak berubah: list tetap flat, tanpa section, `TaskCard` tampil apa adanya
 termasuk nama toko di card (karena tidak ada sub-header toko di jalur ini).
 
+Nama toko pada card dihapus di jalur ini karena sudah jadi sub-header (section 3). Hal yang sama
+berlaku untuk baris window: karena window sudah tampil sekali di section header `<h2>`, baris
+window di tiap card di dalam section itu juga disembunyikan (lihat `showDeliveryWindow` di
+section 3) supaya tidak diulang.
+
 ## 3. `TaskCard`
 
-Tambah prop opsional `showStoreName?: boolean` (default `true`) — dikontrol oleh pemanggil, bukan
-oleh `task.role`, supaya perilaku tetap benar di context manapun kartu ini dipakai:
+Tambah dua prop opsional, keduanya default `true` dan dikontrol oleh pemanggil (bukan oleh
+`task.role`), supaya perilaku tetap benar di context manapun kartu ini dipakai:
+
+- `showStoreName?: boolean`
+- `showDeliveryWindow?: boolean`
+
+Perilaku:
 
 - Baris item berubah dari `"{itemCount} item"` jadi preview terpotong, mis. `"2x Nasi Goreng, 1x
   Es Teh"`, dipotong + `"dan N lainnya"` kalau kepanjangan. Berlaku untuk semua role.
 - Kalau `task.deliveryWindow` tidak null, tampilkan baris window waktu (`"06:00 – 09:00 WIB"`).
-  Untuk task `hk` baris ini otomatis tidak muncul karena `deliveryWindow`-nya `null`.
+  Untuk task `hk` baris ini otomatis tidak muncul karena `deliveryWindow`-nya `null`. Kalau
+  `showDeliveryWindow` `false`, baris ini disembunyikan meski `task.deliveryWindow` tidak null
+  (dipakai saat window sudah jadi section header, supaya tidak diulang).
 - Kalau `showStoreName` `false`, baris nama toko disembunyikan (dipakai saat toko sudah jadi
   sub-header di section 2, supaya tidak diulang).
 
-Pemanggil: `TaskListScreen` untuk role runner mengirim `showStoreName={false}` (karena ada
-sub-header toko per window). Semua pemakaian lain (`TaskListScreen` role HK, `RiwayatScreen`,
-role apapun) memakai default `showStoreName={true}`.
+Pemanggil: `TaskListScreen` untuk role runner mengirim `showStoreName={false}` dan
+`showDeliveryWindow={false}` bersamaan di dalam section grouping (karena nama toko dan window
+masing-masing sudah tampil sekali sebagai sub-header/section-header di jalur itu). Semua pemakaian
+lain (`TaskListScreen` role HK, `RiwayatScreen`, role apapun) memakai default `showStoreName={true}`
+dan `showDeliveryWindow={true}`.
 
 ## 4. `TaskDetailScreen`
 

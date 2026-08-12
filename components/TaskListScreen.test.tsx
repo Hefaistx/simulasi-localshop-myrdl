@@ -1,7 +1,7 @@
 // components/TaskListScreen.test.tsx
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TaskListScreen } from './TaskListScreen';
 import { TaskProvider } from '../store/TaskProvider';
 
@@ -56,5 +56,58 @@ describe('TaskListScreen', () => {
 
     expect(screen.queryByText(/WIB/)).not.toBeInTheDocument();
     expect(screen.getByText('Etalase Minimarket')).toBeInTheDocument();
+  });
+
+  describe('runner tasks with a null delivery window', () => {
+    afterEach(() => {
+      vi.doUnmock('../store/TaskProvider');
+      vi.resetModules();
+    });
+
+    it('shows the empty-state message instead of a blank area when grouping drops the task', async () => {
+      vi.resetModules();
+      vi.doMock('../store/TaskProvider', () => ({
+        useTasks: () => ({
+          tasks: [
+            {
+              id: 'runner-null-window',
+              role: 'runner',
+              orderCode: '#ORD-9999',
+              storeName: 'Toko Tanpa Jendela',
+              propertyName: "D'Paragon Test",
+              roomNumber: '101',
+              guestName: 'Test Guest',
+              items: [{ name: 'Item', quantity: 1 }],
+              totalAmount: 10000,
+              status: 'menunggu_konfirmasi',
+              proofPhotoUrl: null,
+              createdAt: '2026-08-11T08:00:00.000Z',
+              deliveryWindow: null,
+            },
+          ],
+          previewRole: 'runner',
+          setPreviewRole: () => {},
+          advanceTask: () => ({ ok: true }),
+          resetSimulation: () => {},
+        }),
+        TaskProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
+      }));
+
+      const { TaskListScreen: MockedTaskListScreen } = await import('./TaskListScreen');
+      const { TaskProvider: MockedTaskProvider } = await import('../store/TaskProvider');
+
+      render(
+        <MockedTaskProvider>
+          <MockedTaskListScreen role="runner" title="Tugas Jastip" />
+        </MockedTaskProvider>,
+      );
+
+      // Tab count is non-zero (the task exists in this status)...
+      expect(screen.getByText('Menunggu Konfirmasi (1)')).toBeInTheDocument();
+      // ...but the grouping helper silently drops the null-window task, so the
+      // empty-state message must still show instead of a blank area.
+      expect(screen.getByText('Belum ada task di status ini.')).toBeInTheDocument();
+      expect(screen.queryByText('#ORD-9999')).not.toBeInTheDocument();
+    });
   });
 });
