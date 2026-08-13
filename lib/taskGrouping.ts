@@ -4,6 +4,7 @@ import { LocalShopTask } from './types';
 export interface WindowGroup {
   windowLabel: string;
   windowStart: string;
+  windowEnd: string;
   stores: { storeName: string; tasks: LocalShopTask[] }[];
 }
 
@@ -32,7 +33,12 @@ export function groupJastipTasksByWindowAndStore(tasks: LocalShopTask[]): Window
       .map(([storeName, storeTasks]) => ({ storeName, tasks: storeTasks }))
       .sort((a, b) => a.storeName.localeCompare(b.storeName));
 
-    return { windowLabel: formatDeliveryWindow(start, end), windowStart: start, stores };
+    return {
+      windowLabel: formatDeliveryWindow(start, end),
+      windowStart: start,
+      windowEnd: end,
+      stores,
+    };
   });
 
   return groups.sort((a, b) => a.windowStart.localeCompare(b.windowStart));

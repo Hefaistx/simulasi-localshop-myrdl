@@ -6,6 +6,26 @@ export function formatDeliveryWindow(start: string, end: string): string {
   return `${start} – ${end} WIB`;
 }
 
+const MONTHS_ID_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
+
+export function formatDeliveryDateShort(isoDate: string): string {
+  const [, month, day] = isoDate.split('-');
+  return `${Number(day)} ${MONTHS_ID_SHORT[Number(month) - 1]}`;
+}
+
 export function formatItemPreview(
   items: { name: string; quantity: number }[],
   maxLength = 40,

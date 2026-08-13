@@ -18,6 +18,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T08:00:00.000Z',
     deliveryWindow: { start: '06:00', end: '09:00' },
+    deliveryDate: '2026-08-12',
   },
   {
     id: 'jastip-2',
@@ -36,6 +37,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T08:15:00.000Z',
     deliveryWindow: { start: '06:00', end: '09:00' },
+    deliveryDate: '2026-08-12',
   },
   {
     id: 'jastip-3',
@@ -51,6 +53,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T08:30:00.000Z',
     deliveryWindow: { start: '11:00', end: '13:00' },
+    deliveryDate: '2026-08-12',
   },
   {
     id: 'jastip-4',
@@ -66,6 +69,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: 'mock://bukti-kirim-4.jpg',
     createdAt: '2026-08-11T07:45:00.000Z',
     deliveryWindow: { start: '06:00', end: '09:00' },
+    deliveryDate: '2026-08-12',
   },
   {
     id: 'jastip-5',
@@ -81,6 +85,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T08:05:00.000Z',
     deliveryWindow: { start: '06:00', end: '09:00' },
+    deliveryDate: '2026-08-13',
   },
   {
     id: 'jastip-6',
@@ -96,6 +101,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T08:20:00.000Z',
     deliveryWindow: { start: '11:00', end: '13:00' },
+    deliveryDate: '2026-08-12',
   },
   {
     id: 'jastip-7',
@@ -114,6 +120,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T08:35:00.000Z',
     deliveryWindow: { start: '06:00', end: '09:00' },
+    deliveryDate: '2026-08-13',
   },
   {
     id: 'jastip-8',
@@ -132,6 +139,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T15:10:00.000Z',
     deliveryWindow: { start: '15:00', end: '17:00' },
+    deliveryDate: '2026-08-12',
   },
   {
     id: 'jastip-9',
@@ -147,6 +155,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: 'mock://bukti-kirim-9.jpg',
     createdAt: '2026-08-11T08:40:00.000Z',
     deliveryWindow: { start: '11:00', end: '13:00' },
+    deliveryDate: '2026-08-13',
   },
   {
     id: 'etalase-1',
@@ -162,6 +171,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T09:00:00.000Z',
     deliveryWindow: null,
+    deliveryDate: null,
   },
   {
     id: 'etalase-2',
@@ -177,6 +187,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: 'mock://bukti-serah-terima-2.jpg',
     createdAt: '2026-08-11T07:30:00.000Z',
     deliveryWindow: null,
+    deliveryDate: null,
   },
   {
     id: 'etalase-3',
@@ -195,6 +206,7 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: null,
     createdAt: '2026-08-11T09:15:00.000Z',
     deliveryWindow: null,
+    deliveryDate: null,
   },
   {
     id: 'etalase-4',
@@ -210,5 +222,6 @@ export const INITIAL_TASKS: LocalShopTask[] = [
     proofPhotoUrl: 'mock://bukti-serah-terima-4.jpg',
     createdAt: '2026-08-11T07:20:00.000Z',
     deliveryWindow: null,
+    deliveryDate: null,
   },
 ];

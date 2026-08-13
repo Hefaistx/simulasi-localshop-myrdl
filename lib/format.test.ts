@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatDeliveryWindow, formatItemPreview, formatRupiah } from './format';
+import {
+  formatDeliveryDateShort,
+  formatDeliveryWindow,
+  formatItemPreview,
+  formatRupiah,
+} from './format';
 
 describe('formatRupiah', () => {
   it('formats an amount with Rp prefix and thousands separators', () => {
@@ -10,6 +15,16 @@ describe('formatRupiah', () => {
 describe('formatDeliveryWindow', () => {
   it('formats a start/end time as "HH:mm – HH:mm WIB"', () => {
     expect(formatDeliveryWindow('06:00', '09:00')).toBe('06:00 – 09:00 WIB');
+  });
+});
+
+describe('formatDeliveryDateShort', () => {
+  it('formats an ISO date as "D Mon" in Indonesian', () => {
+    expect(formatDeliveryDateShort('2026-08-12')).toBe('12 Agu');
+  });
+
+  it('does not zero-pad the day', () => {
+    expect(formatDeliveryDateShort('2026-08-05')).toBe('5 Agu');
   });
 });
 

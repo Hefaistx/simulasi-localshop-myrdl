@@ -17,6 +17,7 @@ function makeTask(overrides: Partial<LocalShopTask>): LocalShopTask {
     proofPhotoUrl: null,
     createdAt: '2026-08-12T00:00:00.000Z',
     deliveryWindow: { start: '06:00', end: '09:00' },
+    deliveryDate: '2026-08-12',
     ...overrides,
   };
 }
@@ -31,6 +32,10 @@ describe('groupJastipTasksByWindowAndStore', () => {
     const groups = groupJastipTasksByWindowAndStore(tasks);
 
     expect(groups.map(g => g.windowLabel)).toEqual(['06:00 – 09:00 WIB', '11:00 – 13:00 WIB']);
+    expect(groups.map(g => [g.windowStart, g.windowEnd])).toEqual([
+      ['06:00', '09:00'],
+      ['11:00', '13:00'],
+    ]);
   });
 
   it('sub-groups tasks within a window by store name, sorted alphabetically', () => {

@@ -5,8 +5,12 @@ import { useTasks } from '../store/TaskProvider';
 import { flowForRole, STATUS_LABELS } from '../lib/statusFlow';
 import { filterTasksByRole, filterTasksByStatus } from '../lib/taskStore';
 import { groupJastipTasksByWindowAndStore } from '../lib/taskGrouping';
-import { Role, TaskStatus } from '../lib/types';
+import { formatDeliveryDateShort } from '../lib/format';
+import { LocalShopTask, Role, TaskStatus } from '../lib/types';
+import { DeliveryWindowChip } from './DeliveryWindowChip';
 import { TaskCard } from './TaskCard';
+
+const ALL_DATES = 'all';
 
 function defaultOpenWindows(windowLabels: string[]): Record<string, boolean> {
   const defaults: Record<string, boolean> = {};
@@ -16,15 +20,37 @@ function defaultOpenWindows(windowLabels: string[]): Record<string, boolean> {
   return defaults;
 }
 
+function availableDeliveryDates(tasks: LocalShopTask[]): string[] {
+  const dates = new Set<string>();
+  tasks.forEach(task => {
+    if (task.deliveryDate) dates.add(task.deliveryDate);
+  });
+  return Array.from(dates).sort();
+}
+
 export function TaskListScreen({ role, title }: { role: Role; title: string }) {
   const { tasks } = useTasks();
   const statuses = flowForRole(role);
   const [activeStatus, setActiveStatus] = useState<TaskStatus>(statuses[0]);
 
   const roleTasks = useMemo(() => filterTasksByRole(tasks, role), [tasks, role]);
+
+  // The delivery-date filter is a single global filter that applies across
+  // every status tab — unlike the collapse state below, it does NOT reset
+  // when the active tab changes.
+  const [selectedDate, setSelectedDate] = useState<string>(ALL_DATES);
+  const availableDates = useMemo(() => availableDeliveryDates(roleTasks), [roleTasks]);
+  const dateFilteredTasks = useMemo(
+    () =>
+      selectedDate === ALL_DATES
+        ? roleTasks
+        : roleTasks.filter(task => task.deliveryDate === selectedDate),
+    [roleTasks, selectedDate],
+  );
+
   const visibleTasks = useMemo(
-    () => filterTasksByStatus(roleTasks, activeStatus),
-    [roleTasks, activeStatus],
+    () => filterTasksByStatus(dateFilteredTasks, activeStatus),
+    [dateFilteredTasks, activeStatus],
   );
   const windowGroups = useMemo(
     () => (role === 'runner' ? groupJastipTasksByWindowAndStore(visibleTasks) : []),
@@ -37,13 +63,13 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
   const [openStores, setOpenStores] = useState<Record<string, boolean>>({});
 
   // Reset collapse state to its default (nearest window open) every time the
-  // status tab changes, so switching tabs doesn't carry over a confusing
-  // half-collapsed state from a previous tab.
+  // status tab or date filter changes, so switching tabs/dates doesn't carry
+  // over a confusing half-collapsed state from before.
   useEffect(() => {
     setOpenWindows(defaultOpenWindows(windowGroups.map(group => group.windowLabel)));
     setOpenStores({});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeStatus, role]);
+  }, [activeStatus, role, selectedDate]);
 
   const toggleWindow = (label: string) => {
     setOpenWindows(prev => ({ ...prev, [label]: !prev[label] }));
@@ -61,9 +87,9 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
           🕓 Riwayat
         </Link>
       </div>
-      <div className="mb-4 flex gap-2 overflow-x-auto">
+      <div className="mb-3 flex gap-2 overflow-x-auto">
         {statuses.map(status => {
-          const count = filterTasksByStatus(roleTasks, status).length;
+          const count = filterTasksByStatus(dateFilteredTasks, status).length;
           return (
             <button
               key={status}
@@ -78,6 +104,23 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
           );
         })}
       </div>
+      {availableDates.length > 0 && (
+        <div className="mb-4">
+          <select
+            aria-label="Filter tanggal pengiriman"
+            value={selectedDate}
+            onChange={event => setSelectedDate(event.target.value)}
+            className="rounded-full border border-[#EEF1F5] bg-white px-3 py-2 text-xs font-semibold text-[#4C4C4C]"
+          >
+            <option value={ALL_DATES}>Semua Tanggal</option>
+            {availableDates.map(date => (
+              <option key={date} value={date}>
+                {formatDeliveryDateShort(date)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {(role === 'runner' ? windowGroups.length === 0 : visibleTasks.length === 0) && (
         <p className="text-sm text-[#6E6E6E]">Belum ada task di status ini.</p>
       )}
@@ -89,10 +132,16 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
                 <button
                   type="button"
                   onClick={() => toggleWindow(windowGroup.windowLabel)}
-                  className="mb-2 flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wide text-[#6E6E6E]"
+                  className="mb-2 flex w-full items-center justify-between"
                 >
-                  <span>{windowGroup.windowLabel}</span>
-                  <span aria-hidden="true">{isWindowOpen ? '▾' : '▸'}</span>
+                  <DeliveryWindowChip
+                    start={windowGroup.windowStart}
+                    end={windowGroup.windowEnd}
+                    size="md"
+                  />
+                  <span aria-hidden="true" className="text-lg text-[#6E6E6E]">
+                    {isWindowOpen ? '▾' : '▸'}
+                  </span>
                 </button>
                 {isWindowOpen &&
                   windowGroup.stores.map(storeGroup => {
@@ -106,7 +155,7 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
                           className="mb-1 flex w-full items-center justify-between text-sm font-semibold text-[#333333]"
                         >
                           <span>{storeGroup.storeName}</span>
-                          <span aria-hidden="true" className="text-xs text-[#9AAEBB]">
+                          <span aria-hidden="true" className="text-base text-[#9AAEBB]">
                             {isStoreOpen ? '▾' : '▸'}
                           </span>
                         </button>

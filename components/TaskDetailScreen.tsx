@@ -6,7 +6,8 @@ import { StatusChip } from './StatusChip';
 import { PrimaryButton } from './PrimaryButton';
 import { UploadMock } from './UploadMock';
 import { ACTION_LABELS, isTerminal, requiresPhoto } from '../lib/statusFlow';
-import { formatDeliveryWindow, formatRupiah } from '../lib/format';
+import { formatRupiah } from '../lib/format';
+import { DeliveryWindowChip } from './DeliveryWindowChip';
 import { Role } from '../lib/types';
 
 export function TaskDetailScreen({ role, taskId }: { role: Role; taskId: string }) {
@@ -54,9 +55,13 @@ export function TaskDetailScreen({ role, taskId }: { role: Role; taskId: string 
           {task.propertyName} · Kamar {task.roomNumber} · {task.guestName}
         </p>
         {task.deliveryWindow && (
-          <p className="mt-1 text-xs text-[#6E6E6E]">
-            {formatDeliveryWindow(task.deliveryWindow.start, task.deliveryWindow.end)}
-          </p>
+          <div className="mt-2">
+            <DeliveryWindowChip
+              start={task.deliveryWindow.start}
+              end={task.deliveryWindow.end}
+              size="md"
+            />
+          </div>
         )}
         <ul className="mt-2 text-xs text-[#6E6E6E]">
           {task.items.map((item, index) => (

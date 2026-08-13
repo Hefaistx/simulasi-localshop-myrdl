@@ -103,6 +103,54 @@ describe('TaskListScreen', () => {
     expect(screen.getByText('Warung Bu Tini')).toBeInTheDocument();
   });
 
+  it('shows a date filter with the available delivery dates', () => {
+    render(
+      <TaskProvider>
+        <TaskListScreen role="runner" title="Tugas Jastip" />
+      </TaskProvider>,
+    );
+
+    expect(screen.getByLabelText('Filter tanggal pengiriman')).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Semua Tanggal' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '12 Agu' })).toBeInTheDocument();
+    expect(screen.getByRole('option', { name: '13 Agu' })).toBeInTheDocument();
+  });
+
+  it('filtering by a specific delivery date narrows tab counts across every status tab', async () => {
+    const user = userEvent.setup();
+    render(
+      <TaskProvider>
+        <TaskListScreen role="runner" title="Tugas Jastip" />
+      </TaskProvider>,
+    );
+
+    await user.selectOptions(screen.getByLabelText('Filter tanggal pengiriman'), '2026-08-13');
+
+    // jastip-1 and jastip-6 (08-12) drop out; jastip-5 (08-13) remains.
+    expect(screen.getByText('Menunggu Konfirmasi (1)')).toBeInTheDocument();
+    expect(screen.getByText('#ORD-0007')).toBeInTheDocument();
+    expect(screen.queryByText('#ORD-0001')).not.toBeInTheDocument();
+
+    // Sedang Disiapkan only has jastip-2 (08-12), which the filter excludes.
+    expect(screen.getByText('Sedang Disiapkan (0)')).toBeInTheDocument();
+  });
+
+  it('keeps the selected date filter active when switching status tabs', async () => {
+    const user = userEvent.setup();
+    render(
+      <TaskProvider>
+        <TaskListScreen role="runner" title="Tugas Jastip" />
+      </TaskProvider>,
+    );
+
+    await user.selectOptions(screen.getByLabelText('Filter tanggal pengiriman'), '2026-08-13');
+    await user.click(screen.getByText('Proses Pengiriman (1)'));
+
+    // jastip-7 (proses_pengiriman, 08-13) shows; jastip-8 (proses_pengiriman, 08-12) doesn't.
+    expect(screen.getByText('#ORD-0009')).toBeInTheDocument();
+    expect(screen.queryByText('#ORD-0010')).not.toBeInTheDocument();
+  });
+
   it('does not group hk tasks by window', () => {
     render(
       <TaskProvider>
@@ -139,6 +187,7 @@ describe('TaskListScreen', () => {
               proofPhotoUrl: null,
               createdAt: '2026-08-11T08:00:00.000Z',
               deliveryWindow: null,
+              deliveryDate: null,
             },
           ],
           previewRole: 'runner',

@@ -24,4 +24,5 @@ export interface LocalShopTask {
   proofPhotoUrl: string | null;
   createdAt: string;
   deliveryWindow: { start: string; end: string } | null;
+  deliveryDate: string | null;
 }

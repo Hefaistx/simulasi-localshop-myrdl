@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { LocalShopTask } from '../lib/types';
-import { formatDeliveryWindow, formatItemPreview, formatRupiah } from '../lib/format';
+import { formatItemPreview, formatRupiah } from '../lib/format';
+import { DeliveryWindowChip } from './DeliveryWindowChip';
 import { StatusChip } from './StatusChip';
 
 export function TaskCard({
@@ -28,9 +29,9 @@ export function TaskCard({
         {task.propertyName} · Kamar {task.roomNumber}
       </p>
       {showDeliveryWindow && task.deliveryWindow && (
-        <p className="mt-1 text-xs text-[#6E6E6E]">
-          {formatDeliveryWindow(task.deliveryWindow.start, task.deliveryWindow.end)}
-        </p>
+        <div className="mt-1.5">
+          <DeliveryWindowChip start={task.deliveryWindow.start} end={task.deliveryWindow.end} />
+        </div>
       )}
       <p className="mt-2 text-xs text-[#6E6E6E]">{formatItemPreview(task.items)}</p>
       <p className="mt-1 text-right text-xs font-semibold text-[#333333]">
