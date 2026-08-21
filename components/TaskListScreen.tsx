@@ -80,6 +80,9 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
 
   return (
     <div className="p-4">
+      <Link href="/" className="mb-3 inline-block text-xs text-[#3EB9EF]">
+        ← Kembali
+      </Link>
       <div className="mb-3 flex items-center justify-between">
         <h1 className="text-lg font-semibold text-[#333333]">{title}</h1>
         <Link href="/riwayat" className="flex items-center gap-1 text-xs font-semibold text-[#3EB9EF]">
