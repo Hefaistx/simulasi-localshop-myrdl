@@ -1,12 +1,19 @@
 // components/TaskListScreen.test.tsx
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TaskListScreen } from './TaskListScreen';
 import { TaskProvider } from '../store/TaskProvider';
+import { isoDateFromToday } from '../lib/format';
 
 describe('TaskListScreen', () => {
-  it('shows only the first-status jastip tasks by default, with tab counts', async () => {
+  // TaskProvider persists task state to localStorage, which jsdom keeps alive
+  // across `it()` blocks within this file.
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('shows only the first-status jastip tasks for today by default, with tab counts', async () => {
     render(
       <TaskProvider>
         <TaskListScreen role="runner" title="Tugas Jastip" />
@@ -15,7 +22,8 @@ describe('TaskListScreen', () => {
 
     expect(screen.getByText('#ORD-0001')).toBeInTheDocument();
     expect(screen.queryByText('#ORD-0002')).not.toBeInTheDocument();
-    expect(screen.getByText('Menunggu Konfirmasi (3)')).toBeInTheDocument();
+    // jastip-1 and jastip-6 are today's menunggu_konfirmasi tasks; jastip-5 is tomorrow's.
+    expect(screen.getByText('Menunggu Konfirmasi (2)')).toBeInTheDocument();
   });
 
   it('switches the visible tasks when a different status tab is clicked', async () => {
@@ -41,10 +49,20 @@ describe('TaskListScreen', () => {
 
     expect(screen.getByText('06:00 – 09:00 WIB')).toBeInTheDocument();
     expect(screen.getByText('11:00 – 13:00 WIB')).toBeInTheDocument();
-    // Store name appears once as a sub-header, not once per card underneath it.
-    expect(screen.getAllByText('Warung Bu Tini')).toHaveLength(1);
+    expect(screen.getByText('Warung Bu Tini')).toBeInTheDocument();
     expect(screen.getByText('#ORD-0001')).toBeInTheDocument();
-    expect(screen.getByText('#ORD-0007')).toBeInTheDocument();
+  });
+
+  it('shows each window section as its own visually distinct block', () => {
+    render(
+      <TaskProvider>
+        <TaskListScreen role="runner" title="Tugas Jastip" />
+      </TaskProvider>,
+    );
+
+    const windowHeading = screen.getByText('06:00 – 09:00 WIB');
+    const windowBlock = windowHeading.closest('div.rounded-xl');
+    expect(windowBlock).not.toBeNull();
   });
 
   it('shows a Riwayat link in the header', () => {
@@ -86,7 +104,7 @@ describe('TaskListScreen', () => {
     expect(screen.getByText('Campagna')).toBeInTheDocument();
   });
 
-  it('collapses one store without affecting sibling stores or the window header', async () => {
+  it('collapses one store without affecting the window header', async () => {
     const user = userEvent.setup();
     render(
       <TaskProvider>
@@ -97,26 +115,26 @@ describe('TaskListScreen', () => {
     await user.click(screen.getByText('Warung Bu Tini'));
 
     expect(screen.queryByText('#ORD-0001')).not.toBeInTheDocument();
-    expect(screen.queryByText('#ORD-0007')).not.toBeInTheDocument();
     // The window header itself stays visible/open — only the store collapsed.
     expect(screen.getByText('06:00 – 09:00 WIB')).toBeInTheDocument();
     expect(screen.getByText('Warung Bu Tini')).toBeInTheDocument();
   });
 
-  it('shows a date filter with the available delivery dates', () => {
+  it('shows a Hari Ini / Besok / Lusa date filter defaulting to Hari Ini', () => {
     render(
       <TaskProvider>
         <TaskListScreen role="runner" title="Tugas Jastip" />
       </TaskProvider>,
     );
 
-    expect(screen.getByLabelText('Filter tanggal pengiriman')).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: 'Semua Tanggal' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '12 Agu' })).toBeInTheDocument();
-    expect(screen.getByRole('option', { name: '13 Agu' })).toBeInTheDocument();
+    const today = screen.getByRole('button', { name: 'Hari Ini' });
+    expect(today).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Besok' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lusa' })).toBeInTheDocument();
+    expect(today).toHaveClass('bg-[#3EB9EF]');
   });
 
-  it('filtering by a specific delivery date narrows tab counts across every status tab', async () => {
+  it('switching to Besok narrows tab counts to tomorrow\'s deliveries', async () => {
     const user = userEvent.setup();
     render(
       <TaskProvider>
@@ -124,14 +142,12 @@ describe('TaskListScreen', () => {
       </TaskProvider>,
     );
 
-    await user.selectOptions(screen.getByLabelText('Filter tanggal pengiriman'), '2026-08-13');
+    await user.click(screen.getByRole('button', { name: 'Besok' }));
 
-    // jastip-1 and jastip-6 (08-12) drop out; jastip-5 (08-13) remains.
+    // jastip-5 (#ORD-0007) is tomorrow's only menunggu_konfirmasi task.
     expect(screen.getByText('Menunggu Konfirmasi (1)')).toBeInTheDocument();
     expect(screen.getByText('#ORD-0007')).toBeInTheDocument();
     expect(screen.queryByText('#ORD-0001')).not.toBeInTheDocument();
-
-    // Sedang Disiapkan only has jastip-2 (08-12), which the filter excludes.
     expect(screen.getByText('Sedang Disiapkan (0)')).toBeInTheDocument();
   });
 
@@ -143,21 +159,22 @@ describe('TaskListScreen', () => {
       </TaskProvider>,
     );
 
-    await user.selectOptions(screen.getByLabelText('Filter tanggal pengiriman'), '2026-08-13');
+    await user.click(screen.getByRole('button', { name: 'Besok' }));
     await user.click(screen.getByText('Proses Pengiriman (1)'));
 
-    // jastip-7 (proses_pengiriman, 08-13) shows; jastip-8 (proses_pengiriman, 08-12) doesn't.
+    // jastip-7 (#ORD-0009) is tomorrow's proses_pengiriman task; jastip-3 (#ORD-0003) is today's.
     expect(screen.getByText('#ORD-0009')).toBeInTheDocument();
-    expect(screen.queryByText('#ORD-0010')).not.toBeInTheDocument();
+    expect(screen.queryByText('#ORD-0003')).not.toBeInTheDocument();
   });
 
-  it('does not group hk tasks by window', () => {
+  it('does not show the date filter or group by window for hk tasks', () => {
     render(
       <TaskProvider>
         <TaskListScreen role="hk" title="Tugas Etalase" />
       </TaskProvider>,
     );
 
+    expect(screen.queryByRole('button', { name: 'Hari Ini' })).not.toBeInTheDocument();
     expect(screen.queryByText(/WIB/)).not.toBeInTheDocument();
     expect(screen.getAllByText('Etalase Minimarket').length).toBeGreaterThan(0);
   });
@@ -181,13 +198,14 @@ describe('TaskListScreen', () => {
               propertyName: "D'Paragon Test",
               roomNumber: '101',
               guestName: 'Test Guest',
-              items: [{ name: 'Item', quantity: 1 }],
-              totalAmount: 10000,
+              items: [{ name: 'Item', quantity: 1, unitPrice: 10000, fulfilled: true }],
               status: 'menunggu_konfirmasi',
               proofPhotoUrl: null,
               createdAt: '2026-08-11T08:00:00.000Z',
               deliveryWindow: null,
-              deliveryDate: null,
+              deliveryDate: isoDateFromToday(0),
+              paymentStatus: 'paid',
+              cancelReason: null,
             },
           ],
           previewRole: 'runner',
@@ -207,7 +225,7 @@ describe('TaskListScreen', () => {
         </MockedTaskProvider>,
       );
 
-      // Tab count is non-zero (the task exists in this status)...
+      // Tab count is non-zero (the task exists in this status, today)...
       expect(screen.getByText('Menunggu Konfirmasi (1)')).toBeInTheDocument();
       // ...but the grouping helper silently drops the null-window task, so the
       // empty-state message must still show instead of a blank area.

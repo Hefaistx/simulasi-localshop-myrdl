@@ -11,6 +11,7 @@ function TestConsumer() {
   return (
     <div>
       <p>status: {task?.status}</p>
+      <p>count: {tasks.length}</p>
       <button onClick={() => advanceTask('jastip-1')}>advance</button>
     </div>
   );
@@ -46,8 +47,29 @@ describe('TaskProvider', () => {
 
     await user.click(screen.getByText('advance'));
 
-    const stored = JSON.parse(window.localStorage.getItem('localshop-tasks-sim') ?? '[]');
-    const task = stored.find((t: { id: string }) => t.id === 'jastip-1');
+    const stored = JSON.parse(window.localStorage.getItem('localshop-tasks-sim') ?? '{"tasks":[]}');
+    const task = stored.tasks.find((t: { id: string }) => t.id === 'jastip-1');
     expect(task.status).toBe('sedang_disiapkan');
+  });
+
+  it('discards cached tasks from an older, incompatible storage shape', () => {
+    // Simulates a browser with tasks cached under a schema version that
+    // predates fields like paymentStatus — must fall back to fresh mock
+    // data instead of rendering tasks missing required fields.
+    window.localStorage.setItem(
+      'localshop-tasks-sim',
+      JSON.stringify([{ id: 'jastip-1', status: 'menunggu_konfirmasi' }]),
+    );
+
+    render(
+      <TaskProvider>
+        <TestConsumer />
+      </TaskProvider>,
+    );
+
+    // If the stale single-task array had leaked through, count would be 1
+    // instead of the full mock dataset.
+    expect(screen.getByText('status: menunggu_konfirmasi')).toBeInTheDocument();
+    expect(screen.queryByText('count: 1')).not.toBeInTheDocument();
   });
 });

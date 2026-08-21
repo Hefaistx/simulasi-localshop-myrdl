@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { INITIAL_TASKS } from './mockData';
 import {
   advanceTaskStatus,
+  cancelTaskStatus,
   filterTasksByRole,
   filterTasksByStatus,
+  setItemFulfilled,
   terminalTasks,
 } from './taskStore';
 
@@ -43,6 +45,107 @@ describe('advanceTaskStatus', () => {
   it('refuses an unknown task id', () => {
     const result = advanceTaskStatus(INITIAL_TASKS, 'does-not-exist');
     expect(result.ok).toBe(false);
+  });
+
+  it('moves orderStatus to diproses on the first advance, and selesai on the terminal one', () => {
+    const first = advanceTaskStatus(INITIAL_TASKS, 'jastip-1');
+    if (!first.ok) throw new Error('setup failed');
+    expect(first.tasks.find(t => t.id === 'jastip-1')?.orderStatus).toBe('diproses');
+
+    const last = advanceTaskStatus(INITIAL_TASKS, 'jastip-3', 'mock://foto.jpg');
+    if (!last.ok) throw new Error('setup failed');
+    expect(last.tasks.find(t => t.id === 'jastip-3')?.orderStatus).toBe('selesai');
+  });
+
+  it('marks payment partially_refunded when some items are unfulfilled on leaving sedang_disiapkan', () => {
+    const withUnfulfilled = setItemFulfilled(INITIAL_TASKS, 'jastip-2', 1, false);
+    const result = advanceTaskStatus(withUnfulfilled, 'jastip-2', 'mock://foto.jpg');
+    if (result.ok) {
+      expect(result.tasks.find(t => t.id === 'jastip-2')?.paymentStatus).toBe('partially_refunded');
+    } else {
+      throw new Error('expected advance to succeed');
+    }
+  });
+
+  it('marks payment refunded (not partially) when every item is unfulfilled on leaving sedang_disiapkan', () => {
+    let tasks = setItemFulfilled(INITIAL_TASKS, 'jastip-2', 0, false);
+    tasks = setItemFulfilled(tasks, 'jastip-2', 1, false);
+    const result = advanceTaskStatus(tasks, 'jastip-2', 'mock://foto.jpg');
+    if (result.ok) {
+      expect(result.tasks.find(t => t.id === 'jastip-2')?.paymentStatus).toBe('refunded');
+    } else {
+      throw new Error('expected advance to succeed');
+    }
+  });
+
+  it('leaves paymentStatus as paid when every item is fulfilled on leaving sedang_disiapkan', () => {
+    const result = advanceTaskStatus(INITIAL_TASKS, 'jastip-2', 'mock://foto.jpg');
+    if (result.ok) {
+      expect(result.tasks.find(t => t.id === 'jastip-2')?.paymentStatus).toBe('paid');
+    } else {
+      throw new Error('expected advance to succeed');
+    }
+  });
+});
+
+describe('cancelTaskStatus', () => {
+  it('cancels a task awaiting confirmation without touching delivery status', () => {
+    const result = cancelTaskStatus(INITIAL_TASKS, 'jastip-1', 'Toko tutup mendadak');
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const task = result.tasks.find(t => t.id === 'jastip-1');
+      // status pengiriman tetap di tempatnya — pembatalan itu orderStatus,
+      // bukan cabang di TaskStatus.
+      expect(task?.status).toBe('menunggu_konfirmasi');
+      expect(task?.orderStatus).toBe('dibatalkan');
+      expect(task?.cancelReason).toBe('Toko tutup mendadak');
+    }
+  });
+
+  it('marks the order fully refunded and every item unfulfilled', () => {
+    const result = cancelTaskStatus(INITIAL_TASKS, 'jastip-1', 'Toko tutup mendadak');
+    if (result.ok) {
+      const task = result.tasks.find(t => t.id === 'jastip-1');
+      expect(task?.paymentStatus).toBe('refunded');
+      expect(task?.items.every(item => !item.fulfilled)).toBe(true);
+    }
+  });
+
+  it('rejects an empty/whitespace-only reason', () => {
+    const result = cancelTaskStatus(INITIAL_TASKS, 'jastip-1', '   ');
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/alasan/i);
+    }
+  });
+
+  it('refuses to cancel a task past menunggu_konfirmasi', () => {
+    const result = cancelTaskStatus(INITIAL_TASKS, 'jastip-2', 'Berubah pikiran');
+    expect(result.ok).toBe(false);
+  });
+
+  it('refuses to cancel a task that is already cancelled', () => {
+    const first = cancelTaskStatus(INITIAL_TASKS, 'jastip-1', 'Toko tutup mendadak');
+    if (!first.ok) throw new Error('setup failed');
+    const second = cancelTaskStatus(first.tasks, 'jastip-1', 'Alasan lain');
+    expect(second.ok).toBe(false);
+  });
+
+  it('refuses an unknown task id', () => {
+    const result = cancelTaskStatus(INITIAL_TASKS, 'does-not-exist', 'Alasan apapun');
+    expect(result.ok).toBe(false);
+  });
+});
+
+describe('setItemFulfilled', () => {
+  it('toggles a single item without affecting sibling items or other tasks', () => {
+    const result = setItemFulfilled(INITIAL_TASKS, 'jastip-1', 0, false);
+    const task = result.find(t => t.id === 'jastip-1');
+    expect(task?.items[0].fulfilled).toBe(false);
+    expect(task?.items[1].fulfilled).toBe(true);
+
+    const otherTask = result.find(t => t.id === 'jastip-2');
+    expect(otherTask?.items[0].fulfilled).toBe(true);
   });
 });
 

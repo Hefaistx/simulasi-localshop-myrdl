@@ -1,8 +1,7 @@
-import { STATUS_LABELS } from '../lib/statusFlow';
+import { DisplayStatus, STATUS_LABELS } from '../lib/statusFlow';
 import { STATUS_COLORS } from '../lib/colors';
-import { TaskStatus } from '../lib/types';
 
-export function StatusChip({ status }: { status: TaskStatus }) {
+export function StatusChip({ status }: { status: DisplayStatus }) {
   const color = STATUS_COLORS[status];
   return (
     <span

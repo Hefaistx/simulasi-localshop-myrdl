@@ -52,4 +52,11 @@ describe('TaskCard', () => {
 
     expect(screen.queryByText('06:00 – 09:00 WIB')).not.toBeInTheDocument();
   });
+
+  it('shows a "Lunas" payment status badge for a paid task', () => {
+    const task = INITIAL_TASKS.find(t => t.id === 'jastip-1')!;
+    render(<TaskCard task={task} />);
+
+    expect(screen.getByText(/Lunas/)).toBeInTheDocument();
+  });
 });

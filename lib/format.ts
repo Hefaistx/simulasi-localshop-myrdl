@@ -26,6 +26,18 @@ export function formatDeliveryDateShort(isoDate: string): string {
   return `${Number(day)} ${MONTHS_ID_SHORT[Number(month) - 1]}`;
 }
 
+// Local (not UTC) date, offset from "today" by `offsetDays` — used so mock
+// delivery dates always line up with whatever day the simulation is actually
+// run on, instead of being pinned to a fixed calendar date.
+export function isoDateFromToday(offsetDays: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + offsetDays);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 export function formatItemPreview(
   items: { name: string; quantity: number }[],
   maxLength = 40,
@@ -45,4 +57,12 @@ export function formatItemPreview(
 
   const remaining = items.length - shown;
   return remaining > 0 ? `${result}, dan ${remaining} lainnya` : result;
+}
+
+export function calculateItemsTotal(
+  items: { quantity: number; unitPrice: number; fulfilled: boolean }[],
+): number {
+  return items
+    .filter(item => item.fulfilled)
+    .reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 }

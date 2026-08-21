@@ -5,12 +5,16 @@ import { useTasks } from '../store/TaskProvider';
 import { flowForRole, STATUS_LABELS } from '../lib/statusFlow';
 import { filterTasksByRole, filterTasksByStatus } from '../lib/taskStore';
 import { groupJastipTasksByWindowAndStore } from '../lib/taskGrouping';
-import { formatDeliveryDateShort } from '../lib/format';
-import { LocalShopTask, Role, TaskStatus } from '../lib/types';
+import { isoDateFromToday } from '../lib/format';
+import { Role, TaskStatus } from '../lib/types';
 import { DeliveryWindowChip } from './DeliveryWindowChip';
 import { TaskCard } from './TaskCard';
 
-const ALL_DATES = 'all';
+const DATE_OPTIONS = [
+  { label: 'Hari Ini', date: isoDateFromToday(0) },
+  { label: 'Besok', date: isoDateFromToday(1) },
+  { label: 'Lusa', date: isoDateFromToday(2) },
+] as const;
 
 function defaultOpenWindows(windowLabels: string[]): Record<string, boolean> {
   const defaults: Record<string, boolean> = {};
@@ -20,32 +24,27 @@ function defaultOpenWindows(windowLabels: string[]): Record<string, boolean> {
   return defaults;
 }
 
-function availableDeliveryDates(tasks: LocalShopTask[]): string[] {
-  const dates = new Set<string>();
-  tasks.forEach(task => {
-    if (task.deliveryDate) dates.add(task.deliveryDate);
-  });
-  return Array.from(dates).sort();
-}
-
 export function TaskListScreen({ role, title }: { role: Role; title: string }) {
   const { tasks } = useTasks();
   const statuses = flowForRole(role);
   const [activeStatus, setActiveStatus] = useState<TaskStatus>(statuses[0]);
 
-  const roleTasks = useMemo(() => filterTasksByRole(tasks, role), [tasks, role]);
+  // Cancelled tasks don't advance task.status (it stays wherever it was when
+  // cancelled), so they'd otherwise keep showing up in whatever active tab
+  // they were in — exclude them here; they belong in Riwayat instead.
+  const roleTasks = useMemo(
+    () => filterTasksByRole(tasks, role).filter(task => task.orderStatus !== 'dibatalkan'),
+    [tasks, role],
+  );
 
   // The delivery-date filter is a single global filter that applies across
   // every status tab — unlike the collapse state below, it does NOT reset
   // when the active tab changes.
-  const [selectedDate, setSelectedDate] = useState<string>(ALL_DATES);
-  const availableDates = useMemo(() => availableDeliveryDates(roleTasks), [roleTasks]);
+  const [selectedDate, setSelectedDate] = useState<string>(DATE_OPTIONS[0].date);
   const dateFilteredTasks = useMemo(
     () =>
-      selectedDate === ALL_DATES
-        ? roleTasks
-        : roleTasks.filter(task => task.deliveryDate === selectedDate),
-    [roleTasks, selectedDate],
+      role === 'runner' ? roleTasks.filter(task => task.deliveryDate === selectedDate) : roleTasks,
+    [roleTasks, selectedDate, role],
   );
 
   const visibleTasks = useMemo(
@@ -104,21 +103,20 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
           );
         })}
       </div>
-      {availableDates.length > 0 && (
-        <div className="mb-4">
-          <select
-            aria-label="Filter tanggal pengiriman"
-            value={selectedDate}
-            onChange={event => setSelectedDate(event.target.value)}
-            className="rounded-full border border-[#EEF1F5] bg-white px-3 py-2 text-xs font-semibold text-[#4C4C4C]"
-          >
-            <option value={ALL_DATES}>Semua Tanggal</option>
-            {availableDates.map(date => (
-              <option key={date} value={date}>
-                {formatDeliveryDateShort(date)}
-              </option>
-            ))}
-          </select>
+      {role === 'runner' && (
+        <div className="mb-4 flex gap-2">
+          {DATE_OPTIONS.map(option => (
+            <button
+              key={option.date}
+              type="button"
+              onClick={() => setSelectedDate(option.date)}
+              className={`rounded-full px-3 py-2 text-xs font-semibold ${
+                selectedDate === option.date ? 'bg-[#3EB9EF] text-white' : 'bg-white text-[#4C4C4C]'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
       )}
       {(role === 'runner' ? windowGroups.length === 0 : visibleTasks.length === 0) && (
@@ -128,7 +126,10 @@ export function TaskListScreen({ role, title }: { role: Role; title: string }) {
         ? windowGroups.map(windowGroup => {
             const isWindowOpen = openWindows[windowGroup.windowLabel] ?? false;
             return (
-              <div key={windowGroup.windowLabel} className="mb-4">
+              <div
+                key={windowGroup.windowLabel}
+                className="mb-4 rounded-xl border border-[#EEF1F5] bg-white p-3"
+              >
                 <button
                   type="button"
                   onClick={() => toggleWindow(windowGroup.windowLabel)}

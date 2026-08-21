@@ -22,4 +22,13 @@ export const STATUS_COLORS: Record<string, { text: string; bg: string }> = {
   terkirim: { text: palette.greenSoft, bg: palette.greenOpacity01 },
   confirmed: { text: palette.yellowSoft, bg: palette.yellowOpacity01 },
   delivered: { text: palette.greenSoft, bg: palette.greenOpacity01 },
+  dibatalkan: { text: palette.redSoft, bg: palette.redOpacity01 },
+};
+
+export const PAYMENT_STATUS_COLORS: Record<string, { text: string; bg: string }> = {
+  paid: { text: palette.greenSoft, bg: palette.greenOpacity01 },
+  pending: { text: palette.yellowSoft, bg: palette.yellowOpacity01 },
+  expired: { text: palette.redSoft, bg: palette.redOpacity01 },
+  refunded: { text: palette.greySoft, bg: palette.background },
+  partially_refunded: { text: palette.yellowSoft, bg: palette.yellowOpacity01 },
 };

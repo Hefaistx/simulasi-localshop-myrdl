@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  calculateItemsTotal,
   formatDeliveryDateShort,
   formatDeliveryWindow,
   formatItemPreview,
@@ -55,5 +56,27 @@ describe('formatItemPreview', () => {
 
   it('returns an empty string for no items', () => {
     expect(formatItemPreview([], 40)).toBe('');
+  });
+});
+
+describe('calculateItemsTotal', () => {
+  it('sums quantity times unit price across all items', () => {
+    const items = [
+      { quantity: 2, unitPrice: 35000, fulfilled: true },
+      { quantity: 1, unitPrice: 15000, fulfilled: true },
+    ];
+    expect(calculateItemsTotal(items)).toBe(85000);
+  });
+
+  it('returns 0 for no items', () => {
+    expect(calculateItemsTotal([])).toBe(0);
+  });
+
+  it('excludes unfulfilled items from the total', () => {
+    const items = [
+      { quantity: 2, unitPrice: 35000, fulfilled: true },
+      { quantity: 1, unitPrice: 15000, fulfilled: false },
+    ];
+    expect(calculateItemsTotal(items)).toBe(70000);
   });
 });
