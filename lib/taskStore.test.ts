@@ -135,6 +135,20 @@ describe('cancelTaskStatus', () => {
     const result = cancelTaskStatus(INITIAL_TASKS, 'does-not-exist', 'Alasan apapun');
     expect(result.ok).toBe(false);
   });
+
+  it('cancels an hk task awaiting confirmation', () => {
+    const result = cancelTaskStatus(INITIAL_TASKS, 'etalase-1', 'Barang habis');
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const task = result.tasks.find(t => t.id === 'etalase-1');
+      expect(task?.orderStatus).toBe('dibatalkan');
+    }
+  });
+
+  it('refuses to cancel an hk task past confirmed', () => {
+    const result = cancelTaskStatus(INITIAL_TASKS, 'etalase-2', 'Berubah pikiran');
+    expect(result.ok).toBe(false);
+  });
 });
 
 describe('setItemFulfilled', () => {

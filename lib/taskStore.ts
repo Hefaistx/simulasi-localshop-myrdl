@@ -1,4 +1,4 @@
-import { getNextStatus, isTerminal, requiresPhoto } from './statusFlow';
+import { flowForRole, getNextStatus, isTerminal, requiresPhoto } from './statusFlow';
 import { calculateItemsTotal } from './format';
 import { LocalShopTask, OrderStatus, Role, TaskStatus } from './types';
 
@@ -74,7 +74,7 @@ export function cancelTaskStatus(
     return { ok: false, error: 'Pesanan sudah dibatalkan' };
   }
 
-  if (task.status !== 'menunggu_konfirmasi') {
+  if (task.status !== flowForRole(task.role)[0]) {
     return { ok: false, error: 'Pesanan hanya bisa dibatalkan sebelum dikonfirmasi' };
   }
 

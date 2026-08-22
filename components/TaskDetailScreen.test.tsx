@@ -162,10 +162,20 @@ describe('TaskDetailScreen', () => {
     expect(screen.queryByText('Batalkan Pesanan')).not.toBeInTheDocument();
   });
 
-  it('does not show the cancel action for hk tasks', () => {
+  it('shows the cancel action for an hk task awaiting confirmation', () => {
     render(
       <TaskProvider>
         <TaskDetailScreen role="hk" taskId="etalase-1" />
+      </TaskProvider>,
+    );
+
+    expect(screen.getByText('Batalkan Pesanan')).toBeInTheDocument();
+  });
+
+  it('does not show the cancel action once an hk task is past confirmed', () => {
+    render(
+      <TaskProvider>
+        <TaskDetailScreen role="hk" taskId="etalase-2" />
       </TaskProvider>,
     );
 

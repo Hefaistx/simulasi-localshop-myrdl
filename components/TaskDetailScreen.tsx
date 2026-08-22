@@ -5,7 +5,13 @@ import { useTasks } from '../store/TaskProvider';
 import { StatusChip } from './StatusChip';
 import { PrimaryButton } from './PrimaryButton';
 import { UploadMock } from './UploadMock';
-import { ACTION_LABELS, getDisplayStatus, isTaskDone, requiresPhoto } from '../lib/statusFlow';
+import {
+  ACTION_LABELS,
+  flowForRole,
+  getDisplayStatus,
+  isTaskDone,
+  requiresPhoto,
+} from '../lib/statusFlow';
 import { calculateItemsTotal, formatRupiah } from '../lib/format';
 import { DeliveryWindowChip } from './DeliveryWindowChip';
 import { Role } from '../lib/types';
@@ -29,7 +35,7 @@ export function TaskDetailScreen({ role, taskId }: { role: Role; taskId: string 
   const needsPhoto = requiresPhoto(task.status);
   const backHref = role === 'runner' ? '/jastip' : '/etalase';
   const isChecklistStage = role === 'runner' && task.status === 'sedang_disiapkan';
-  const canCancel = role === 'runner' && task.status === 'menunggu_konfirmasi';
+  const canCancel = task.status === flowForRole(role)[0];
 
   const handleAdvance = () => {
     const result = advanceTask(task.id, proofUrl ?? undefined);
